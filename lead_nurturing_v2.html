@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Pop Team — Lead Nurturing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────── */
+:root {
+  --bg:          #F7F3EC;
+  --bg-alt:      #EDE8DF;
+  --surface:     #FFFFFF;
+  --surface-2:   #FAF8F4;
+  --surface-3:   #F0EBE1;
+  --border:      #E2DAD0;
+  --border-dark: #C8BFB2;
+
+  --navy:        #1A1F2E;
+  --navy-mid:    #2D3347;
+  --text-1:      #1A1F2E;
+  --text-2:      #4A5068;
+  --text-3:      #8A8FA8;
+  --text-4:      #B0B4C8;
+
+  --orange:      #E8601A;
+  --orange-lt:   #FFF0E8;
+  --orange-mid:  rgba(232,96,26,0.15);
+  --cream:       #C8A96E;
+  --cream-lt:    #FDF6E8;
+
+  --blue:        #2D6BE4;
+  --blue-lt:     #EBF1FD;
+  --green:       #1A9660;
+  --green-lt:    #E6F7F0;
+  --red:         #D93B3B;
+  --red-lt:      #FDEAEA;
+  --purple:      #6B41C8;
+  --purple-lt:   #F0EBFB;
+
+  --sidebar-w:   280px;
+  --sans:        'DM Sans', sans-serif;
+  --mono:        'DM Mono', monospace;
+  --serif:       'Times New Roman', Times, serif;
+
+  --shadow-sm:   0 1px 3px rgba(26,31,46,0.08);
+  --shadow-md:   0 4px 16px rgba(26,31,46,0.10);
+  --shadow-lg:   0 12px 40px rgba(26,31,46,0.13);
+}
+
+/* ─── RESET ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text-1);
+  display: flex;
+}
+
+/* ─── BUTTERFLY CANVAS ────────────────────────────────── */
+#bfly-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.bfly {
+  position: absolute;
+  opacity: 0;
+  animation: bflyFloat linear infinite;
+}
+@keyframes bflyFloat {
+  0%   { opacity:0; transform: translate(0,0) rotate(0deg) scale(1); }
+  8%   { opacity:1; }
+  50%  { transform: translate(var(--dx),var(--dy)) rotate(var(--dr)) scale(var(--ds)); }
+  92%  { opacity:0.6; }
+  100% { opacity:0; transform: translate(calc(var(--dx)*2),calc(var(--dy)*2)) rotate(calc(var(--dr)*2)) scale(1); }
+}
+
+/* ─── SIDEBAR ─────────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: relative;
+  z-index: 20;
+  box-shadow: var(--shadow-lg);
+}
+
+/* sidebar header */
+.sb-header {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sb-brand {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.sb-logo {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--orange);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  color: #fff; letter-spacing: -0.3px;
+  flex-shrink: 0;
+}
+.sb-brand-text { line-height: 1.2; }
+.sb-title {
+  font-family: var(--serif);
+  font-size: 15px; font-weight: 700;
+  color: #fff; letter-spacing: -0.2px;
+}
+.sb-subtitle {
+  font-family: var(--mono);
+  font-size: 9px; font-weight: 500;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  margin-top: 2px;
+}
+
+/* filter tabs */
+.filter-row {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  padding: 0 16px 16px;
+}
+.ftab {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 4px 9px; border-radius: 20px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.45);
+  background: transparent;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+.ftab:hover { color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.3); }
+.ftab.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+/* sidebar list */
+.sb-list {
+  flex: 1; overflow-y: auto;
+  padding: 6px 0;
+}
+.sb-list::-webkit-scrollbar { width: 3px; }
+.sb-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.sb-item {
+  padding: 12px 20px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+  position: relative;
+}
+.sb-item:hover { background: rgba(255,255,255,0.05); border-left-color: rgba(255,255,255,0.2); }
+.sb-item.active {
+  background: rgba(232,96,26,0.12);
+  border-left-color: var(--orange);
+}
+.sb-item-name {
+  font-size: 13px; font-weight: 600;
+  color: #fff; margin-bottom: 2px;
+}
+.sb-item-company {
+  font-family: var(--mono); font-size: 10px;
+  color: rgba(255,255,255,0.35); margin-bottom: 8px;
+}
+.sb-item-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* tags */
+.tag {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 2px 7px; border-radius: 20px;
+}
+.t-orange { background: rgba(232,96,26,0.2); color: #F4956A; }
+.t-blue   { background: rgba(45,107,228,0.2); color: #5B8EF0; }
+.t-green  { background: rgba(26,150,96,0.2);  color: #3BC486; }
+.t-red    { background: rgba(217,59,59,0.2);  color: #E86A6A; }
+.t-purple { background: rgba(107,65,200,0.2); color: #9C78E8; }
+.t-cream  { background: rgba(200,169,110,0.2);color: #C8A96E; }
+
+/* stats row */
+.sb-stats {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 14px 20px;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+}
+.stat { text-align: center; }
+.stat-n {
+  font-family: var(--serif);
+  font-size: 22px; font-weight: 700;
+  color: var(--orange); line-height: 1;
+}
+.stat-l {
+  font-family: var(--mono); font-size: 8px;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  color: rgba(255,255,255,0.3); margin-top: 3px;
+}
+
+/* ─── MAIN ────────────────────────────────────────────── */
+#main {
+  flex: 1; overflow-y: auto;
+  position: relative; z-index: 5;
+  scroll-behavior: smooth;
+}
+#main::-webkit-scrollbar { width: 5px; }
+#main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* empty state */
+#empty {
+  height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px;
+}
+.empty-ring {
+  width: 72px; height: 72px;
+  border: 2px dashed var(--border-dark); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: var(--text-4);
+}
+.empty-h { font-family: var(--serif); font-size: 22px; color: var(--text-3); }
+.empty-s { font-family: var(--mono); font-size: 11px; color: var(--text-4); }
+
+/* content panel */
+.cpanel { display: none; padding-bottom: 80px; }
+.cpanel.show {
+  display: block;
+  animation: fadeUp 0.38s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(24px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ─── HERO ────────────────────────────────────────────── */
+.hero {
+  background: var(--navy);
+  padding: 40px 44px 32px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; right: -80px; top: -80px;
+  width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(232,96,26,0.18) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute; left: 0; bottom: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, var(--orange) 0%, transparent 60%);
+}
+.hero-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.hbadge {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.7px;
+  padding: 4px 10px; border-radius: 20px;
+}
+.hb-warm    { background: rgba(232,96,26,0.2); color: #F4956A; }
+.hb-cold    { background: rgba(45,107,228,0.2); color: #5B8EF0; }
+.hb-stalled { background: rgba(217,59,59,0.2);  color: #E86A6A; }
+.hb-sensitive{ background: rgba(107,65,200,0.2); color: #9C78E8; }
+.hb-partner { background: rgba(26,150,96,0.2);  color: #3BC486; }
+
+.hero-name {
+  font-family: var(--serif);
+  font-size: 36px; font-weight: 700;
+  color: #fff; letter-spacing: -1px; line-height: 1;
+  margin-bottom: 6px;
+}
+.hero-co {
+  font-size: 14px; font-weight: 600;
+  color: var(--orange); margin-bottom: 18px;
+  letter-spacing: 0.2px;
+}
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 18px;
+}
+.hero-meta-item {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 11px;
+  color: rgba(255,255,255,0.45);
+}
+.hero-meta-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--orange); flex-shrink: 0;
+}
+
+/* ─── SECTIONS ────────────────────────────────────────── */
+.sections-wrap { padding: 20px 28px 0; }
+
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.sec-head {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px; cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+.sec-head:hover { background: var(--surface-2); }
+
+.sec-head-left { display: flex; align-items: center; gap: 12px; }
+.sec-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg-alt);
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text-3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-weight: 500;
+  transition: all 0.2s;
+}
+.section.open .sec-num {
+  background: var(--orange); color: #fff;
+}
+.sec-title {
+  font-family: var(--serif);
+  font-size: 16px; font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: -0.3px;
+}
+.chev {
+  width: 18px; height: 18px; color: var(--text-4);
+  transition: transform 0.25s ease, color 0.2s;
+  flex-shrink: 0;
+}
+.section.open .chev { transform: rotate(180deg); color: var(--orange); }
+
+.sec-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.42s cubic-bezier(0.16,1,0.3,1);
+}
+.sec-inner { padding: 4px 20px 22px; }
+
+/* ─── CONTENT ELEMENTS ────────────────────────────────── */
+.prose {
+  font-size: 13.5px; line-height: 1.78;
+  color: var(--text-2); margin-bottom: 16px;
+}
+.prose strong { color: var(--text-1); font-weight: 600; }
+
+/* bullet list */
+.blist { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.bitem {
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--orange);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px; line-height: 1.6;
+  color: var(--text-2);
+}
+.bitem strong { color: var(--text-1); font-weight: 600; }
+
+/* info cards grid */
+.icards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.icard {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.icard-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  color: var(--text-4); margin-bottom: 5px;
+}
+.icard-val { font-size: 13px; color: var(--text-1); font-weight: 500; line-height: 1.45; }
+
+/* decision chain */
+.dchain { margin: 16px 0; }
+.dnode { display: flex; gap: 12px; }
+.dnode-left {
+  display: flex; flex-direction: column; align-items: center;
+  width: 28px; flex-shrink: 0;
+}
+.dnode-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--navy); color: var(--orange);
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; border: 2px solid var(--border);
+}
+.dnode-line {
+  width: 2px; flex: 1; min-height: 18px;
+  background: var(--border); margin: 4px 0;
+}
+.dnode-right { padding: 2px 0 20px; flex: 1; }
+.dnode-title { font-size: 12px; font-weight: 600; color: var(--text-1); margin-bottom: 3px; }
+.dnode-desc { font-size: 12px; color: var(--text-2); line-height: 1.55; }
+
+/* highlight box */
+.hbox {
+  margin: 14px 0; padding: 14px 16px;
+  background: var(--cream-lt);
+  border-left: 3px solid var(--cream);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px; line-height: 1.68; color: var(--navy-mid);
+}
+.hbox strong { color: var(--navy); }
+
+/* data table */
+.dtable { width: 100%; border-collapse: collapse; font-size: 12px; margin: 14px 0; }
+.dtable th {
+  text-align: left; padding: 8px 12px;
+  background: var(--surface-3);
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+}
+.dtable td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2); line-height: 1.4;
+}
+.dtable tr:last-child td { border-bottom: none; }
+.dtable tr:hover td { background: var(--surface-2); }
+.dtable td strong { color: var(--text-1); }
+
+/* ─── EMAIL CARDS ─────────────────────────────────────── */
+.email-cards { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.ecard {
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.ecard-head {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px; cursor: pointer;
+  transition: background 0.15s;
+}
+.ecard-head:hover { background: var(--surface-2); }
+.ecard.open .ecard-head { background: var(--surface-2); }
+.ecard-left { display: flex; align-items: center; gap: 10px; }
+.e-num {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: var(--orange-lt); color: var(--orange);
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.e-meta { flex: 1; }
+.e-label {
+  font-size: 12px; font-weight: 600; color: var(--text-1);
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.e-day {
+  font-family: var(--mono); font-size: 9px; font-weight: 400;
+  color: var(--text-3);
+  background: var(--surface-3); padding: 2px 7px; border-radius: 20px;
+}
+.e-subj { font-family: var(--mono); font-size: 10px; color: var(--text-3); margin-top: 3px; }
+.ecard-right { display: flex; align-items: center; gap: 8px; }
+.copy-btn {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 4px 10px; border-radius: 20px; cursor: pointer;
+  border: 1px solid var(--border-dark);
+  color: var(--text-3); background: transparent;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.copy-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-lt); }
+.copy-btn.done { border-color: var(--green); color: var(--green); background: var(--green-lt); }
+.e-chev {
+  color: var(--text-4); flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+.ecard.open .e-chev { transform: rotate(180deg); color: var(--orange); }
+
+.e-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.38s cubic-bezier(0.16,1,0.3,1);
+  padding: 0 16px;
+}
+.e-body-inner {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px; line-height: 1.78;
+  color: var(--text-2); white-space: pre-line;
+}
+/* hidden data */
+.e-data { display: none; }
+
+/* ─── CAMPAIGN TABLE ──────────────────────────────────── */
+.overview-table-wrap { overflow-x: auto; margin: 14px 0; }
+
+/* ─── SCROLL BAR TRACK ────────────────────────────────── */
+.sb-list::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<!-- Butterflies -->
+<div id="bfly-canvas"></div>
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════════ -->
+<aside id="sidebar">
+
+  <div class="sb-header">
+    <div class="sb-brand">
+      <div class="sb-logo">PT</div>
+      <div class="sb-brand-text">
+        <div class="sb-title">Lead Nurturing</div>
+        <div class="sb-subtitle">The Pop Team · 7 Campaigns</div>
+      </div>
+    </div>
+    <div class="filter-row" id="filterRow">
+      <button class="ftab active" data-f="all">All</button>
+      <button class="ftab" data-f="proposal">Proposal</button>
+      <button class="ftab" data-f="contract">Contract</button>
+      <button class="ftab" data-f="partnership">Partner</button>
+      <button class="ftab" data-f="discovery">Discovery</button>
+    </div>
+  </div>
+
+  <div class="sb-list" id="sbList">
+
+    <div class="sb-item" data-id="chad" data-cat="proposal" onclick="pick('chad',this)">
+      <div class="sb-item-name">Chad Williamson</div>
+      <div class="sb-item-company">Focus Quest</div>
+      <div class="sb-item-tags">
+        <span class="tag t-orange">Post-Proposal</span>
+        <span class="tag t-blue">Multi-Vertical</span>
+      </div>
+    </div>
+
+    <div class="sb-item" data-id="geoff" data-cat="discovery" onclick="pick('geoff',this)">
+      <div class="sb-item-name">Geoff Jensen</div>
+      <div class="sb-item-company">IdentiKey</div>
+      <div class="sb-item-tags">
+        <span class="tag t-purple">Soft Exit</span>
+        <span class="tag t-blue">Technical Peer</span>
+      </div>
+    </div>
+
+    <div class="sb-item" data-id="koid" data-cat="partnership" onclick="pick('koid',this)">
+      <div class="sb-item-name">Koid Starks</div>
+      <div class="sb-item-company">Take 1 Marketing</div>
+      <div class="sb-item-tags">
+        <span class="tag t-green">Partnership</span>
+        <span class="tag t-cream">Channel Referral</span>
+      </div>
+    </div>
+
+    <div class="sb-item" data-id="tyler" data-cat="discovery" onclick="pick('tyler',this)">
+      <div class="sb-item-name">Tyler Kneisly</div>
+      <div class="sb-item-company">OTM Cyber</div>
+      <div class="sb-item-tags">
+        <span class="tag t-red">Delivery Stalled</span>
+        <span class="tag t-blue">Cybersecurity</span>
+      </div>
+    </div>
+
+    <div class="sb-item" data-id="ramin" data-cat="contract" onclick="pick('ramin',this)">
+      <div class="sb-item-name">Ramin Redjai</div>
+      <div class="sb-item-company">MAMRAMIM</div>
+      <div class="sb-item-tags">
+        <span class="tag t-purple">Sensitive</span>
+        <span class="tag t-cream">Contract Sent</span>
+      </div>
+    </div>
+
+    <div class="sb-item" data-id="benoit" data-cat="contract" onclick="pick('benoit',this)">
+      <div class="sb-item-name">Benoit Vialle</div>
+      <div class="sb-item-company">Maison Benoit</div>
+      <div class="sb-item-tags">
+        <span class="tag t-cream">Contract Sent</span>
+        <span class="tag t-green">Post-Demo</span>
+      </div>
+    </div>
+
+    <div class="sb-item" data-id="adam" data-cat="contract" onclick="pick('adam',this)">
+      <div class="sb-item-name">Adam Chinchiolo</div>
+      <div class="sb-item-company">Far West Cider Co.</div>
+      <div class="sb-item-tags">
+        <span class="tag t-cream">Contract Sent</span>
+        <span class="tag t-red">Reference Gap</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sb-stats">
+    <div class="stat"><div class="stat-n">7</div><div class="stat-l">Prospects</div></div>
+    <div class="stat"><div class="stat-n">21</div><div class="stat-l">Emails</div></div>
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">Contracts</div></div>
+  </div>
+
+</aside>
+
+<!-- ═══ MAIN ════════════════════════════════════════════== -->
+<main id="main">
+
+  <div id="empty">
+    <div class="empty-ring">✉</div>
+    <div class="empty-h">Select a campaign</div>
+    <div class="empty-s">Choose a prospect from the sidebar</div>
+  </div>
+
+  <!-- ━━━ CHAD WILLIAMSON ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-chad">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-warm">Post-Proposal Ghost</span>
+        <span class="tag t-blue" style="font-size:9px">Multi-Vertical Portfolio</span>
+        <span class="tag t-orange" style="font-size:9px">GHL Integration</span>
+      </div>
+      <div class="hero-name">Chad Williamson</div>
+      <div class="hero-co">Focus Quest Holdings</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Direct &amp; Commercial Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>4 Business Verticals</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Discovery Call Completed</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 18 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <!-- Section 1: open by default -->
+      <div class="section open" id="sec-chad-1">
+        <div class="sec-head" onclick="tog('chad',1)">
+          <div class="sec-head-left">
+            <div class="sec-num">1</div>
+            <div class="sec-title">Prospect Overview</div>
+          </div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-chad-1">
+          <div class="sec-inner">
+            <p class="prose">Chad Williamson operates a multi-business holding structure across four verticals: plastic surgery and med spa centers, medical device sales, a functional medicine practice, and a business brokering firm. He values efficiency and responds best to commercially direct, data-driven communication. The discovery call surfaced clear appetite for outbound automation — specifically a prospecting agent built for his med spa vertical — but the conversation went cold after the proposal was sent.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Post-discovery, proposal sent, no response</div></div>
+              <div class="icard"><div class="icard-label">Primary Use Case</div><div class="icard-val">Outbound prospecting agent for med spa &amp; plastic surgery vertical</div></div>
+              <div class="icard"><div class="icard-label">Stack Integration</div><div class="icard-val">Go High Level, contact scraping, email &amp; voice sequences</div></div>
+              <div class="icard"><div class="icard-label">Key Value Lever</div><div class="icard-val">One build amortised across all four verticals — not four separate costs</div></div>
+            </div>
+            <div class="hbox"><strong>Core insight:</strong> Chad is a portfolio operator. The pitch that lands isn't "we'll build you an agent" — it's "you're not paying for four builds, you're amortising one infrastructure layer across everything you run."</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-chad-2">
+        <div class="sec-head" onclick="tog('chad',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-chad-2">
+          <div class="sec-inner">
+            <p class="prose">The sequence runs a direct re-entry, a portfolio ROI frame, and a clean breakup. Because Chad operates multiple businesses, the second email shifts from a single-vertical pitch to a shared-infrastructure argument — the real efficiency unlock for someone in his position.</p>
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Re-entry with scoped architecture</div><div class="dnode-desc">Reference the discovery call directly. Lead with the med spa scope already built. Show momentum, not a cold restart.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Portfolio unit economics</div><div class="dnode-desc">Shift the frame: one infrastructure layer, four verticals, shared cost. Make the math visible in a single paragraph.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Breakup with low-commitment offer</div><div class="dnode-desc">Offer a single-vertical starting point. Remove the barrier to entry without discounting the value proposition.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-chad-3">
+        <div class="sec-head" onclick="tog('chad',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-chad-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Direct and commercial. Chad respects efficiency — no warm-up, no flattery. Get to the point fast.</div>
+              <div class="bitem"><strong>Sender:</strong> Neutral Pop Team sender. Not a named individual — preserves a team-level relationship.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 7 → Day 18. Tight spacing signals momentum without pressure.</div>
+              <div class="bitem"><strong>Do not:</strong> Apologise for following up, add excessive context, or use generic opener phrases like "I hope this finds you well."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-chad-4">
+        <div class="sec-head" onclick="tog('chad',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-chad-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-chad-1">
+                <div class="ecard-head" onclick="etog('chad-1')">
+                  <div class="ecard-left">
+                    <div class="e-num">E1</div>
+                    <div class="e-meta">
+                      <div class="e-label">Re-Entry <span class="e-day">Day 1</span></div>
+                      <div class="e-subj">We scoped the med spa prospecting agent</div>
+                    </div>
+                  </div>
+                  <div class="ecard-right">
+                    <button class="copy-btn" onclick="doCopy(event,'chad-1')">Copy</button>
+                    <svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+                </div>
+                <div class="e-body" id="eb-chad-1">
+                  <div class="e-body-inner">Hi Chad,
+
+Following up on the discovery call you had with our team. After that conversation we went ahead and scoped out the outbound prospecting agent for your plastic surgery and med spa vertical specifically, covering contact scraping, email and voice sequences, and Go High Level integration.
+
+We also mapped out how the same infrastructure redeploys across your medical device sales and business brokering pipelines without rebuilding from scratch each time. That is where the real cost efficiency sits for a portfolio like yours.
+
+We would like to show you the architecture in 15 minutes. Would this week work?
+
+The Pop Team</div>
+                </div>
+                <span class="e-data" id="eds-chad-1">We scoped the med spa prospecting agent</span>
+                <span class="e-data" id="edb-chad-1">Hi Chad,
+
+Following up on the discovery call you had with our team. After that conversation we went ahead and scoped out the outbound prospecting agent for your plastic surgery and med spa vertical specifically, covering contact scraping, email and voice sequences, and Go High Level integration.
+
+We also mapped out how the same infrastructure redeploys across your medical device sales and business brokering pipelines without rebuilding from scratch each time. That is where the real cost efficiency sits for a portfolio like yours.
+
+We would like to show you the architecture in 15 minutes. Would this week work?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-chad-2">
+                <div class="ecard-head" onclick="etog('chad-2')">
+                  <div class="ecard-left">
+                    <div class="e-num">E2</div>
+                    <div class="e-meta">
+                      <div class="e-label">Value Frame <span class="e-day">Day 7</span></div>
+                      <div class="e-subj">The unit economics across your portfolio</div>
+                    </div>
+                  </div>
+                  <div class="ecard-right">
+                    <button class="copy-btn" onclick="doCopy(event,'chad-2')">Copy</button>
+                    <svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+                </div>
+                <div class="e-body" id="eb-chad-2">
+                  <div class="e-body-inner">Hi Chad,
+
+One thought worth putting in front of you before we close the loop.
+
+You are running four businesses under one holding structure. If we build the prospecting engine once and deploy it across your med spa centers, your medical device sales operation, your functional medicine practice, and your business brokering firm, the cost is shared across all four verticals. You are not paying for four builds. You are amortizing one infrastructure layer.
+
+If even one of those verticals closes two or three more deals per month because of automated outbound, the system pays for itself in the first month.
+
+We would like to show you the scoped architecture for all four use cases in one view. 20 minutes, whenever works for you.
+
+The Pop Team</div>
+                </div>
+                <span class="e-data" id="eds-chad-2">The unit economics across your portfolio</span>
+                <span class="e-data" id="edb-chad-2">Hi Chad,
+
+One thought worth putting in front of you before we close the loop.
+
+You are running four businesses under one holding structure. If we build the prospecting engine once and deploy it across your med spa centers, your medical device sales operation, your functional medicine practice, and your business brokering firm, the cost is shared across all four verticals. You are not paying for four builds. You are amortizing one infrastructure layer.
+
+If even one of those verticals closes two or three more deals per month because of automated outbound, the system pays for itself in the first month.
+
+We would like to show you the scoped architecture for all four use cases in one view. 20 minutes, whenever works for you.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-chad-3">
+                <div class="ecard-head" onclick="etog('chad-3')">
+                  <div class="ecard-left">
+                    <div class="e-num">E3</div>
+                    <div class="e-meta">
+                      <div class="e-label">Breakup <span class="e-day">Day 18</span></div>
+                      <div class="e-subj">Closing the loop</div>
+                    </div>
+                  </div>
+                  <div class="ecard-right">
+                    <button class="copy-btn" onclick="doCopy(event,'chad-3')">Copy</button>
+                    <svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+                </div>
+                <div class="e-body" id="eb-chad-3">
+                  <div class="e-body-inner">Hi Chad,
+
+We have reached out a few times since your call with our team and have not heard back. Completely understood.
+
+If the timing has shifted or you have gone in a different direction, just let us know and we will stop following up.
+
+If the prospecting engine is still on your mind, we are happy to send a scoped proposal for just one vertical to start, exactly the low-commitment starting point we discussed. No long-term contract required.
+
+The door stays open.
+
+The Pop Team</div>
+                </div>
+                <span class="e-data" id="eds-chad-3">Closing the loop</span>
+                <span class="e-data" id="edb-chad-3">Hi Chad,
+
+We have reached out a few times since your call with our team and have not heard back. Completely understood.
+
+If the timing has shifted or you have gone in a different direction, just let us know and we will stop following up.
+
+If the prospecting engine is still on your mind, we are happy to send a scoped proposal for just one vertical to start, exactly the low-commitment starting point we discussed. No long-term contract required.
+
+The door stays open.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /chad -->
+
+  <!-- ━━━ GEOFF JENSEN ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-geoff">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-cold">Post-Discovery Soft Exit</span>
+        <span class="tag t-blue" style="font-size:9px">Technical Peer</span>
+        <span class="tag t-purple" style="font-size:9px">Pipeline Automation</span>
+      </div>
+      <div class="hero-name">Geoff Jensen</div>
+      <div class="hero-co">IdentiKey</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Peer-to-Peer Technical Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Soft Exit During Discovery Call</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Context Handoff Problem Identified</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 22 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <div class="section open" id="sec-geoff-1">
+        <div class="sec-head" onclick="tog('geoff',1)">
+          <div class="sec-head-left"><div class="sec-num">1</div><div class="sec-title">Prospect Overview</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-geoff-1">
+          <div class="sec-inner">
+            <p class="prose">Geoff Jensen is building IdentiKey — a product centred on privacy, user data ownership, and personalised experience. On the discovery call he described a concrete technical pain: context leaking between stages of his product development pipeline. His stack runs idea intake through Whisper Flow, pressure testing via Claude, competitive analysis, roadmap planning, and Replit build. Geoff responds to intellectual credibility and specificity — not commercial framing.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Post-discovery, soft exit during the call itself</div></div>
+              <div class="icard"><div class="icard-label">Core Problem</div><div class="icard-val">Context leaking between pipeline stages — no structured handoff object between them</div></div>
+              <div class="icard"><div class="icard-label">Pipeline Stack</div><div class="icard-val">Whisper Flow → Claude → Competitive Analysis → Roadmap → Replit Build</div></div>
+              <div class="icard"><div class="icard-label">Secondary Use Case</div><div class="icard-val">Open-ended voice agent for real customer feedback collection</div></div>
+            </div>
+            <div class="hbox"><strong>The approach that works with Geoff:</strong> Do not pitch. Demonstrate technical comprehension at a level deeper than he explained the problem. The moment he feels intellectually respected, the conversation reopens.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-geoff-2">
+        <div class="sec-head" onclick="tog('geoff',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-geoff-2">
+          <div class="sec-inner">
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Technical value add — context handoff architecture</div><div class="dnode-desc">Introduce the orchestration layer and memory capsule concept. Make it specific to his exact stack. Signal you kept thinking about the problem after the call ended.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Use case hook — customer feedback agent</div><div class="dnode-desc">Return to his stated desire for real open-ended user feedback. Position the voice agent as aligned with IdentiKey's privacy and user-trust values, not contradicting them.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Soft breakup — leave the architecture on the table</div><div class="dnode-desc">No pressure. Acknowledge the build momentum. Leave the context handoff work available whenever the timing is right.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-geoff-3">
+        <div class="sec-head" onclick="tog('geoff',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-geoff-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Peer-to-peer, technically substantive. Never sell. Always demonstrate understanding of the problem at depth.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 10 → Day 22. Wider spacing for a technical audience — give him room to think.</div>
+              <div class="bitem"><strong>Alignment angle:</strong> The feedback agent strengthens IdentiKey's core value proposition — privacy, user ownership, authentic data. Frame it as product-consistent, not as a sales tool bolted on.</div>
+              <div class="bitem"><strong>Do not:</strong> Use commercial urgency language, reference competitors, or compare timelines. Geoff makes decisions intellectually, not emotionally.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-geoff-4">
+        <div class="sec-head" onclick="tog('geoff',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-geoff-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-geoff-1">
+                <div class="ecard-head" onclick="etog('geoff-1')">
+                  <div class="ecard-left"><div class="e-num">E1</div><div class="e-meta"><div class="e-label">Technical Value Add <span class="e-day">Day 1</span></div><div class="e-subj">The context handoff problem in your pipeline</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'geoff-1')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-geoff-1"><div class="e-body-inner">Hi Geoff,
+
+After your conversation with our team, we have been thinking about the specific problem you described: context leaking between stages of your product development pipeline.
+
+The fix is not a single agent. It is a lightweight orchestration layer that wraps each stage and compresses the output into a structured context object before passing it to the next stage. A memory capsule that Replit and Claude can both read from. Each stage writes to it and no stage starts without it.
+
+For your stack specifically, idea intake via Whisper Flow through Claude pressure testing through competitive analysis through roadmap through Replit build, the handoff points are predictable enough that the context packaging can be fully automated.
+
+We would like to sketch the architecture for your pipeline specifically. Would 20 minutes this week work?
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-geoff-1">The context handoff problem in your pipeline</span>
+                <span class="e-data" id="edb-geoff-1">Hi Geoff,
+
+After your conversation with our team, we have been thinking about the specific problem you described: context leaking between stages of your product development pipeline.
+
+The fix is not a single agent. It is a lightweight orchestration layer that wraps each stage and compresses the output into a structured context object before passing it to the next stage. A memory capsule that Replit and Claude can both read from. Each stage writes to it and no stage starts without it.
+
+For your stack specifically, idea intake via Whisper Flow through Claude pressure testing through competitive analysis through roadmap through Replit build, the handoff points are predictable enough that the context packaging can be fully automated.
+
+We would like to sketch the architecture for your pipeline specifically. Would 20 minutes this week work?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-geoff-2">
+                <div class="ecard-head" onclick="etog('geoff-2')">
+                  <div class="ecard-left"><div class="e-num">E2</div><div class="e-meta"><div class="e-label">Use Case Hook <span class="e-day">Day 10</span></div><div class="e-subj">Automating customer feedback the way you described</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'geoff-2')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-geoff-2"><div class="e-body-inner">Hi Geoff,
+
+You mentioned on your call with our team that you wanted real human feedback from your customer base rather than constrained form responses that miss actual pain points.
+
+That is a core strength of the voice agent infrastructure we build. Instead of forms, an AI agent holds an open-ended conversation with your users and surfaces the actual language they use to describe their problems, structured and routed back into your pipeline automatically.
+
+For a product like First Person where user trust and data ownership are central to the experience, the feedback loop itself can reinforce those values rather than contradict them.
+
+Happy to show you how this would work for your user base. 20 minutes.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-geoff-2">Automating customer feedback the way you described</span>
+                <span class="e-data" id="edb-geoff-2">Hi Geoff,
+
+You mentioned on your call with our team that you wanted real human feedback from your customer base rather than constrained form responses that miss actual pain points.
+
+That is a core strength of the voice agent infrastructure we build. Instead of forms, an AI agent holds an open-ended conversation with your users and surfaces the actual language they use to describe their problems, structured and routed back into your pipeline automatically.
+
+For a product like First Person where user trust and data ownership are central to the experience, the feedback loop itself can reinforce those values rather than contradict them.
+
+Happy to show you how this would work for your user base. 20 minutes.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-geoff-3">
+                <div class="ecard-head" onclick="etog('geoff-3')">
+                  <div class="ecard-left"><div class="e-num">E3</div><div class="e-meta"><div class="e-label">Breakup <span class="e-day">Day 22</span></div><div class="e-subj">Leaving this here</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'geoff-3')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-geoff-3"><div class="e-body-inner">Hi Geoff,
+
+We have followed up a few times and have not heard back. No issue at all.
+
+If the pipeline automation or feedback collection problem becomes more pressing as IdentiKey scales, we are easy to find. The context handoff architecture we sketched out for your stack is still relevant whenever the timing is right.
+
+Hope the build is coming together well.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-geoff-3">Leaving this here</span>
+                <span class="e-data" id="edb-geoff-3">Hi Geoff,
+
+We have followed up a few times and have not heard back. No issue at all.
+
+If the pipeline automation or feedback collection problem becomes more pressing as IdentiKey scales, we are easy to find. The context handoff architecture we sketched out for your stack is still relevant whenever the timing is right.
+
+Hope the build is coming together well.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /geoff -->
+
+  <!-- ━━━ KOID STARKS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-koid">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-partner">Partnership Follow-Up</span>
+        <span class="tag t-green" style="font-size:9px">Channel Referral Model</span>
+        <span class="tag t-cream" style="font-size:9px">30% Commission</span>
+      </div>
+      <div class="hero-name">Koid Starks</div>
+      <div class="hero-co">Take 1 Marketing</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Warm &amp; Plain-Spoken Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>20 Years of Client Relationships</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Roofing + Local Business Focus</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 18 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <div class="section open" id="sec-koid-1">
+        <div class="sec-head" onclick="tog('koid',1)">
+          <div class="sec-head-left"><div class="sec-num">1</div><div class="sec-title">Prospect Overview</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-koid-1">
+          <div class="sec-inner">
+            <p class="prose">Koid Starks has run Take 1 Marketing for over 20 years, building a deep roster of local business clients — roofing contractors, insurance brokers, and small service businesses. The partnership conversation happened but the follow-up call was never scheduled. Koid needs simplicity and confidence. He is not evaluating the technology — he is evaluating whether he can explain it to his clients and whether the commission model is worth acting on.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Post-discovery, partnership discussion, follow-up call never happened</div></div>
+              <div class="icard"><div class="icard-label">Partner Model</div><div class="icard-val">Koid refers clients, Pop Team handles all delivery. Koid earns 30% of each deal.</div></div>
+              <div class="icard"><div class="icard-label">Target Client Type</div><div class="icard-val">Roofing contractors, insurance brokers, local service businesses</div></div>
+              <div class="icard"><div class="icard-label">Pricing to Clients</div><div class="icard-val">$2,000–$5,000 setup, $1,000/month for up to 10,000 calls</div></div>
+            </div>
+            <div class="hbox"><strong>What Koid needs most:</strong> A pitch he can walk into his next client meeting with. He does not need to understand how it works. He needs to be able to explain what it does in one sentence — and know he will be paid when it closes.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-koid-2">
+        <div class="sec-head" onclick="tog('koid',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-koid-2">
+          <div class="sec-inner">
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Ready-made roofing pitch</div><div class="dnode-desc">Give Koid the exact words to use with his roofing clients. Remove the barrier to his first conversation. Make it so simple he can use it tomorrow.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Social proof via insurance broker story</div><div class="dnode-desc">A relatable result from a local business owner — 7 hours of form-filling reduced to 5 minutes. The kind of proof Koid's clients understand immediately.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Warm breakup — door stays open</div><div class="dnode-desc">Affirm his strengths directly. His two decades of relationships are the most valuable asset in this partnership. That does not change.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-koid-3">
+        <div class="sec-head" onclick="tog('koid',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-koid-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Warm, plain-spoken, practical. Koid needs to feel capable of doing this — not overwhelmed or sold to.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 8 → Day 18. Standard partnership follow-up timing.</div>
+              <div class="bitem"><strong>Core affirmation:</strong> Koid's client relationships are genuinely the hardest part of this model to replicate. Saying this in the emails is not flattery — it is accurate, and he will respond to it.</div>
+              <div class="bitem"><strong>Do not:</strong> Use technical language, acronyms, or complex pricing structures in the emails. Koid does not need to understand the backend to sell the front end.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-koid-4">
+        <div class="sec-head" onclick="tog('koid',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-koid-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-koid-1">
+                <div class="ecard-head" onclick="etog('koid-1')">
+                  <div class="ecard-left"><div class="e-num">E1</div><div class="e-meta"><div class="e-label">Ready-Made Pitch <span class="e-day">Day 1</span></div><div class="e-subj">Here is exactly what to say to your roofing clients</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'koid-1')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-koid-1"><div class="e-body-inner">Hi Koid,
+
+Following up on the partnership conversation you had with our team. We wanted to make the first step as easy as possible for you.
+
+Your roofing clients are the natural starting point. Here is a pitch you can walk into your next client meeting with:
+
+"You know how you spend money on flyers and door hangers to get jobs in neighborhoods where you are already working? Imagine an AI agent that calls every homeowner in that same area, qualifies who is interested in a quote, and books the appointment directly into your calendar. You only talk to people who are already ready."
+
+That is what we build. Setup runs $2,000 to $5,000, then $1,000 a month for up to 10,000 calls. You bring the client, we handle everything on the backend, and you keep 30% of the deal.
+
+You do not need to know the technical side. You just need to know it works.
+
+Want to get on a call this week to run through a couple more client scenarios before you start approaching people?
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-koid-1">Here is exactly what to say to your roofing clients</span>
+                <span class="e-data" id="edb-koid-1">Hi Koid,
+
+Following up on the partnership conversation you had with our team. We wanted to make the first step as easy as possible for you.
+
+Your roofing clients are the natural starting point. Here is a pitch you can walk into your next client meeting with:
+
+"You know how you spend money on flyers and door hangers to get jobs in neighborhoods where you are already working? Imagine an AI agent that calls every homeowner in that same area, qualifies who is interested in a quote, and books the appointment directly into your calendar. You only talk to people who are already ready."
+
+That is what we build. Setup runs $2,000 to $5,000, then $1,000 a month for up to 10,000 calls. You bring the client, we handle everything on the backend, and you keep 30% of the deal.
+
+You do not need to know the technical side. You just need to know it works.
+
+Want to get on a call this week to run through a couple more client scenarios before you start approaching people?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-koid-2">
+                <div class="ecard-head" onclick="etog('koid-2')">
+                  <div class="ecard-left"><div class="e-num">E2</div><div class="e-meta"><div class="e-label">Social Proof <span class="e-day">Day 8</span></div><div class="e-subj">One more story your clients will understand immediately</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'koid-2')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-koid-2"><div class="e-body-inner">Hi Koid,
+
+Another scenario that lands well with local business owners like the ones you work with:
+
+An insurance broker we worked with was spending 7 to 8 hours a day filling out forms for 50 clients. We built an AI tool that brought that down to 5 minutes. That kind of result is easy to explain because the client can feel it immediately.
+
+For your contractors and local business clients the version of that story is: how many leads are you losing because no one followed up fast enough? That is the pain we solve, and you are the one who brings them to us.
+
+You have 20 years of relationships with exactly these kinds of businesses. That is genuinely the hardest part of this work, and you already have it.
+
+Happy to jump on a short call and walk through a couple more scenarios together.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-koid-2">One more story your clients will understand immediately</span>
+                <span class="e-data" id="edb-koid-2">Hi Koid,
+
+Another scenario that lands well with local business owners like the ones you work with:
+
+An insurance broker we worked with was spending 7 to 8 hours a day filling out forms for 50 clients. We built an AI tool that brought that down to 5 minutes. That kind of result is easy to explain because the client can feel it immediately.
+
+For your contractors and local business clients the version of that story is: how many leads are you losing because no one followed up fast enough? That is the pain we solve, and you are the one who brings them to us.
+
+You have 20 years of relationships with exactly these kinds of businesses. That is genuinely the hardest part of this work, and you already have it.
+
+Happy to jump on a short call and walk through a couple more scenarios together.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-koid-3">
+                <div class="ecard-head" onclick="etog('koid-3')">
+                  <div class="ecard-left"><div class="e-num">E3</div><div class="e-meta"><div class="e-label">Breakup <span class="e-day">Day 18</span></div><div class="e-subj">Keeping the door open</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'koid-3')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-koid-3"><div class="e-body-inner">Hi Koid,
+
+We have reached out a few times since your call with our team and have not heard back. Completely understood, you are running a full operation.
+
+The partnership offer is still here whenever the timing is right. You have the right client relationships for this to work well, and that does not change.
+
+Just reply whenever you are ready and we will pick up right where we left off.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-koid-3">Keeping the door open</span>
+                <span class="e-data" id="edb-koid-3">Hi Koid,
+
+We have reached out a few times since your call with our team and have not heard back. Completely understood, you are running a full operation.
+
+The partnership offer is still here whenever the timing is right. You have the right client relationships for this to work well, and that does not change.
+
+Just reply whenever you are ready and we will pick up right where we left off.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /koid -->
+
+  <!-- ━━━ TYLER KNEISLY ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-tyler">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-stalled">Delivery Stalled</span>
+        <span class="tag t-blue" style="font-size:9px">Cybersecurity</span>
+        <span class="tag t-red" style="font-size:9px">GSA Contract Holder</span>
+      </div>
+      <div class="hero-name">Tyler Kneisly</div>
+      <div class="hero-co">OTM Cyber</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Technically Precise Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>30+ Clients · 8 States</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Decision-Maker: Jamie</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 24 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <div class="section open" id="sec-tyler-1">
+        <div class="sec-head" onclick="tog('tyler',1)">
+          <div class="sec-head-left"><div class="sec-num">1</div><div class="sec-title">Prospect Overview</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-tyler-1">
+          <div class="sec-inner">
+            <p class="prose">OTM Cyber holds a GSA contract and operates across 30-plus clients in 8 states. Tyler's core development problem is structural: his engineering team is fully locked in incident response for existing deployments, with no remaining capacity for new feature development or re-platforming. He agreed to a scope document and a follow-up call — both stalled on delivery. The internal roadmap workshop, which Jamie leads, is either upcoming or already in progress.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Scope doc and follow-up call both agreed, went cold on delivery</div></div>
+              <div class="icard"><div class="icard-label">Core Constraint</div><div class="icard-val">Dev team at 100% capacity on incident response — no bandwidth for re-platforming</div></div>
+              <div class="icard"><div class="icard-label">Target: Jamie</div><div class="icard-val">Internal decision-maker leading the roadmap workshop. Tyler is the technical champion.</div></div>
+              <div class="icard"><div class="icard-label">Six-Month Goal</div><div class="icard-val">Internal alpha of re-platforming work without adding headcount</div></div>
+            </div>
+            <div class="hbox"><strong>Core business case:</strong> OTM cannot reach its alpha milestone using internal developers. A re-platforming agent handles greenfield feature development in a sandboxed environment. The team stays on infrastructure. The build still happens. Jamie needs this framed as a resourcing solution, not a software purchase.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-tyler-2">
+        <div class="sec-head" onclick="tog('tyler',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-tyler-2">
+          <div class="sec-inner">
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Re-engage with specificity — revised scope</div><div class="dnode-desc">Address the stall directly without apology. Lead with the scope document already revised. Reference the forked codebase, the six-month alpha, and the sandboxed environment.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Make it easy for Jamie — one-paragraph business case</div><div class="dnode-desc">Give Tyler something he can forward directly. The business case framed for an executive: a resourcing problem, not a technology purchase.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Respectful breakup</div><div class="dnode-desc">OTM's work is meaningful. Acknowledge that without being sycophantic. Leave on a note that signals genuine respect for what they are building.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-tyler-3">
+        <div class="sec-head" onclick="tog('tyler',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-tyler-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Technically precise and direct. Tyler evaluates credibility through specificity. Every claim must be grounded in what was actually discussed.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 10 → Day 24. Wider window — Tyler's delays are structural, not a sign of lost interest.</div>
+              <div class="bitem"><strong>Jamie strategy:</strong> Email 2 is essentially a forwarding asset. Write it so Tyler can pass it on with a single line of his own. No additional context required from Tyler's end.</div>
+              <div class="bitem"><strong>Do not:</strong> Over-apologise for the stall. Address the gap and move forward as if the scope work is already complete — because it is.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-tyler-4">
+        <div class="sec-head" onclick="tog('tyler',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-tyler-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-tyler-1">
+                <div class="ecard-head" onclick="etog('tyler-1')">
+                  <div class="ecard-left"><div class="e-num">E1</div><div class="e-meta"><div class="e-label">Re-Engage with Specificity <span class="e-day">Day 1</span></div><div class="e-subj">The re-platforming agent scope and where we left off</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'tyler-1')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-tyler-1"><div class="e-body-inner">Hi Tyler,
+
+Following up after the call our team had with you. There were clear next steps agreed on both sides and we want to address the gap directly.
+
+We have revised the scope for the re-platforming development agent, built specifically around what you described: the forked codebase dependency, the need to prototype and test new features without pulling your existing developers out of incident response, and the six-month internal alpha target.
+
+The core of the proposal is an agent that takes backlog items from your task management system, generates and tests feature branches in a sandboxed environment, and surfaces validated build outputs to your team for review. Your developers stay in firefighting mode. The agent handles greenfield prototyping.
+
+If the roadmap workshop has already happened, this still fits. If it has not, we would like to get in front of Jamie before it does.
+
+Would a 20-minute call this week work to walk through the updated scope?
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-tyler-1">The re-platforming agent scope and where we left off</span>
+                <span class="e-data" id="edb-tyler-1">Hi Tyler,
+
+Following up after the call our team had with you. There were clear next steps agreed on both sides and we want to address the gap directly.
+
+We have revised the scope for the re-platforming development agent, built specifically around what you described: the forked codebase dependency, the need to prototype and test new features without pulling your existing developers out of incident response, and the six-month internal alpha target.
+
+The core of the proposal is an agent that takes backlog items from your task management system, generates and tests feature branches in a sandboxed environment, and surfaces validated build outputs to your team for review. Your developers stay in firefighting mode. The agent handles greenfield prototyping.
+
+If the roadmap workshop has already happened, this still fits. If it has not, we would like to get in front of Jamie before it does.
+
+Would a 20-minute call this week work to walk through the updated scope?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-tyler-2">
+                <div class="ecard-head" onclick="etog('tyler-2')">
+                  <div class="ecard-left"><div class="e-num">E2</div><div class="e-meta"><div class="e-label">Forward to Jamie <span class="e-day">Day 10</span></div><div class="e-subj">Something you can put in front of Jamie</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'tyler-2')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-tyler-2"><div class="e-body-inner">Hi Tyler,
+
+We want to make this easy to bring to Jamie when the moment is right.
+
+The business case in one paragraph: OTM's developers are spending 100% of their capacity on incident response for existing deployments. That means client-requested features are not getting built and the re-platforming work is not happening. A re-platforming agent handles new feature development in a sandboxed environment that does not touch production systems. Your team stays on infrastructure. The agent handles the new build. You reach your internal alpha without adding headcount or pulling people off what they are already doing.
+
+For a company with a GSA contract and 30-plus clients across 8 states, the cost of not building the new platform is measured in missed contract scope and lost expansion opportunities.
+
+Happy to join a call with you and Jamie whenever that works.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-tyler-2">Something you can put in front of Jamie</span>
+                <span class="e-data" id="edb-tyler-2">Hi Tyler,
+
+We want to make this easy to bring to Jamie when the moment is right.
+
+The business case in one paragraph: OTM's developers are spending 100% of their capacity on incident response for existing deployments. That means client-requested features are not getting built and the re-platforming work is not happening. A re-platforming agent handles new feature development in a sandboxed environment that does not touch production systems. Your team stays on infrastructure. The agent handles the new build. You reach your internal alpha without adding headcount or pulling people off what they are already doing.
+
+For a company with a GSA contract and 30-plus clients across 8 states, the cost of not building the new platform is measured in missed contract scope and lost expansion opportunities.
+
+Happy to join a call with you and Jamie whenever that works.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-tyler-3">
+                <div class="ecard-head" onclick="etog('tyler-3')">
+                  <div class="ecard-left"><div class="e-num">E3</div><div class="e-meta"><div class="e-label">Breakup <span class="e-day">Day 24</span></div><div class="e-subj">Closing the loop</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'tyler-3')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-tyler-3"><div class="e-body-inner">Hi Tyler,
+
+We have followed up a few times since your call with our team and have not heard back. Completely understood.
+
+If the roadmap went in a different direction or the timing shifted, no issue at all. If the re-platforming problem is still live and the conditions are better down the road, we are easy to find.
+
+What OTM is building matters. We hope you find the right technical partner for it.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-tyler-3">Closing the loop</span>
+                <span class="e-data" id="edb-tyler-3">Hi Tyler,
+
+We have followed up a few times since your call with our team and have not heard back. Completely understood.
+
+If the roadmap went in a different direction or the timing shifted, no issue at all. If the re-platforming problem is still live and the conditions are better down the road, we are easy to find.
+
+What OTM is building matters. We hope you find the right technical partner for it.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tyler -->
+
+  <!-- ━━━ RAMIN REDJAI ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-ramin">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-sensitive">Sensitive Context</span>
+        <span class="tag t-purple" style="font-size:9px">Bereavement</span>
+        <span class="tag t-cream" style="font-size:9px">Contract Sent</span>
+      </div>
+      <div class="hero-name">Ramin Redjai</div>
+      <div class="hero-co">MAMRAMIM</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Warm, Unhurried Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Handle With Care</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Privacy-First Marketplace</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 28 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <div class="section open" id="sec-ramin-1">
+        <div class="sec-head" onclick="tog('ramin',1)">
+          <div class="sec-head-left"><div class="sec-num">1</div><div class="sec-title">Prospect Overview</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-ramin-1">
+          <div class="sec-inner">
+            <p class="prose">Ramin Redjai is building MAMRAMIM, a privacy-first marketplace with automated pricing and matching engines. A contract was sent after detailed scoping conversations, but no response has followed. The context is important: Ramin recently lost his father — a business partner of 62 years. The relationship, personal and professional, was the defining one of his life. Business cannot and should not come first in this sequence. The human note precedes any commercial framing.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Contract sent, no response, bereavement context</div></div>
+              <div class="icard"><div class="icard-label">Platform</div><div class="icard-val">Privacy-first marketplace with automated pricing and matching engines</div></div>
+              <div class="icard"><div class="icard-label">Build Fit</div><div class="icard-val">High — privacy-first automated marketplace aligns closely with Pop Team core capabilities</div></div>
+              <div class="icard"><div class="icard-label">Cadence Note</div><div class="icard-val">Slowest sequence in the set — Day 1, 12, 28. No urgency language anywhere.</div></div>
+            </div>
+            <div class="hbox"><strong>Handle with care:</strong> Ramin's silence is almost certainly grief, not disinterest. Email 1 makes no mention of the contract. Email 2 offers a lighter re-entry — a conversation, not a decision. Email 3 is the cleanest breakup in the set: respectful, warm, and free of any commercial pressure.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-ramin-2">
+        <div class="sec-head" onclick="tog('ramin',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-ramin-2">
+          <div class="sec-inner">
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Human-first check-in — no business mention</div><div class="dnode-desc">A message that acknowledges the loss directly and sincerely. No transition to commercial topics. A human touch from the team that worked with him.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Lighter first step — a conversation, not a decision</div><div class="dnode-desc">When he is ready, offer a 20-minute walk-through of the platform. No contract review, no deadline. Just understanding what he built.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Warm farewell — contract on file, no expiry</div><div class="dnode-desc">Confirm the contract is preserved and waiting. Make it clear this is the team choosing to respect his timeline — not a commercial close.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-ramin-3">
+        <div class="sec-head" onclick="tog('ramin',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-ramin-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Warm, unhurried, and fully human in Email 1. Gently commercial from Email 2 onward — but never pressured.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 12 → Day 28. The slowest sequence in the set. The spacing is intentional.</div>
+              <div class="bitem"><strong>Do not:</strong> Reference urgency, expiring offers, competitors, or the contract in Email 1. Never use the phrase "just checking in."</div>
+              <div class="bitem"><strong>Sender note:</strong> Do not send via a marketing automation tool. This sequence must feel handwritten. If it reads like a template, it will fail entirely.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-ramin-4">
+        <div class="sec-head" onclick="tog('ramin',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-ramin-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-ramin-1">
+                <div class="ecard-head" onclick="etog('ramin-1')">
+                  <div class="ecard-left"><div class="e-num">E1</div><div class="e-meta"><div class="e-label">Human First <span class="e-day">Day 1</span></div><div class="e-subj">Checking in</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'ramin-1')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-ramin-1"><div class="e-body-inner">Hi Ramin,
+
+Our team has been thinking about the conversation from earlier this year and wanted to reach out, not about the project, just to check in on you.
+
+Losing your father after 62 years together, in business and in life, is a kind of loss that does not follow a schedule. We hope you and your family are doing well and taking care of yourselves.
+
+When the time feels right and things have settled, we are here. No pressure on the contract or the timeline. The work we discussed is not going anywhere.
+
+Wishing you and your family well.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-ramin-1">Checking in</span>
+                <span class="e-data" id="edb-ramin-1">Hi Ramin,
+
+Our team has been thinking about the conversation from earlier this year and wanted to reach out, not about the project, just to check in on you.
+
+Losing your father after 62 years together, in business and in life, is a kind of loss that does not follow a schedule. We hope you and your family are doing well and taking care of yourselves.
+
+When the time feels right and things have settled, we are here. No pressure on the contract or the timeline. The work we discussed is not going anywhere.
+
+Wishing you and your family well.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-ramin-2">
+                <div class="ecard-head" onclick="etog('ramin-2')">
+                  <div class="ecard-left"><div class="e-num">E2</div><div class="e-meta"><div class="e-label">Lighter First Step <span class="e-day">Day 12</span></div><div class="e-subj">Whenever you are ready, let us start small</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'ramin-2')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-ramin-2"><div class="e-body-inner">Hi Ramin,
+
+We hope the start of the year has brought some steadiness your way.
+
+When you feel ready to pick things back up, we want to make the first step as simple as possible. No need to revisit the contract or finalize anything right away. If you can give us 20 minutes to walk through the MAMRAMIM platform and show us the parts where you see AI fitting in, that is all we need to move forward on our end.
+
+You have built something genuinely interesting in that marketplace. We would like to understand it properly before we scope anything further.
+
+Would a short call this week or next work?
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-ramin-2">Whenever you are ready, let us start small</span>
+                <span class="e-data" id="edb-ramin-2">Hi Ramin,
+
+We hope the start of the year has brought some steadiness your way.
+
+When you feel ready to pick things back up, we want to make the first step as simple as possible. No need to revisit the contract or finalize anything right away. If you can give us 20 minutes to walk through the MAMRAMIM platform and show us the parts where you see AI fitting in, that is all we need to move forward on our end.
+
+You have built something genuinely interesting in that marketplace. We would like to understand it properly before we scope anything further.
+
+Would a short call this week or next work?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-ramin-3">
+                <div class="ecard-head" onclick="etog('ramin-3')">
+                  <div class="ecard-left"><div class="e-num">E3</div><div class="e-meta"><div class="e-label">Breakup <span class="e-day">Day 28</span></div><div class="e-subj">Leaving the door open</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'ramin-3')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-ramin-3"><div class="e-body-inner">Hi Ramin,
+
+We have reached out a few times and do not want to add noise to your inbox, so this will be our last follow-up for now.
+
+The project you described is one we would genuinely like to work on. A privacy-first marketplace with automated pricing and matching engines is exactly the kind of build we do well. But we understand that timing is everything and life does not always cooperate with business plans.
+
+The contract is on file on our end whenever you are ready. No expiry on the conversation.
+
+Take care of yourself.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-ramin-3">Leaving the door open</span>
+                <span class="e-data" id="edb-ramin-3">Hi Ramin,
+
+We have reached out a few times and do not want to add noise to your inbox, so this will be our last follow-up for now.
+
+The project you described is one we would genuinely like to work on. A privacy-first marketplace with automated pricing and matching engines is exactly the kind of build we do well. But we understand that timing is everything and life does not always cooperate with business plans.
+
+The contract is on file on our end whenever you are ready. No expiry on the conversation.
+
+Take care of yourself.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /ramin -->
+
+  <!-- ━━━ BENOIT VIALLE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-benoit">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-warm">Post-Demo Contract Sent</span>
+        <span class="tag t-green" style="font-size:9px">Hospitality</span>
+        <span class="tag t-cream" style="font-size:9px">Second Location Upcoming</span>
+      </div>
+      <div class="hero-name">Benoit Vialle</div>
+      <div class="hero-co">Maison Benoit</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Warm, Commercially Grounded Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Danville Location Live</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Second Site in Planning</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 24 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <div class="section open" id="sec-benoit-1">
+        <div class="sec-head" onclick="tog('benoit',1)">
+          <div class="sec-head-left"><div class="sec-num">1</div><div class="sec-title">Prospect Overview</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-benoit-1">
+          <div class="sec-inner">
+            <p class="prose">Benoit Vialle has built something genuinely distinctive at Maison Benoit in Danville — a values-driven hospitality business with close operational attention. He attended a demo and received the contract but has not responded. He is analytically sharp, so the pitch needs to be commercially substantive as well as warm. The second location is in planning, which creates a genuine — not manufactured — urgency angle.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Post-demo, contract sent, no response</div></div>
+              <div class="icard"><div class="icard-label">Pilot Offer</div><div class="icard-val">$1,000/month, cancel-anytime clause</div></div>
+              <div class="icard"><div class="icard-label">Stack Referenced</div><div class="icard-val">Square POS data, supplier patterns, team scheduling — Danville site</div></div>
+              <div class="icard"><div class="icard-label">Key Urgency Lever</div><div class="icard-val">Build and calibrate at one location before the second site doubles operational complexity</div></div>
+            </div>
+            <div class="hbox"><strong>The real pitch for Benoit:</strong> The co-pilot is not just an operations tool for today — it is the infrastructure that makes the second location manageable. HR and supplier complexity at two sites does not scale linearly with revenue. It scales faster. Building now is cheaper than rebuilding later.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-benoit-2">
+        <div class="sec-head" onclick="tog('benoit',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-benoit-2">
+          <div class="sec-inner">
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Lower the contract barrier</div><div class="dnode-desc">A 15-minute call to talk through the contract beats asking someone to decide from a document alone. Mirror the co-pilot framing: low commitment, high transparency, Benoit stays in control.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Second location urgency — real, not manufactured</div><div class="dnode-desc">HR, manual purchasing, and Square data extraction double at two sites. The case for building before the second location opens is genuinely stronger than after.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Clean breakup — offer never expires</div><div class="dnode-desc">Acknowledge what he has built, leave the $1,000/cancel-anytime offer on the table permanently, and close with genuine warmth.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-benoit-3">
+        <div class="sec-head" onclick="tog('benoit',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-benoit-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Warm but commercially grounded. Benoit is values-driven and analytically sharp — both need to be respected in every email.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 10 → Day 24. Standard post-contract follow-up spacing.</div>
+              <div class="bitem"><strong>Authenticity note:</strong> The admiration for what Benoit has built in Danville should be genuine in tone — it is included because it is true. Benoit will sense the difference between flattery and accurate observation.</div>
+              <div class="bitem"><strong>Do not:</strong> Over-engineer urgency around the second location. State the logic once, clearly. Let the business case carry itself without repetition.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-benoit-4">
+        <div class="sec-head" onclick="tog('benoit',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-benoit-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-benoit-1">
+                <div class="ecard-head" onclick="etog('benoit-1')">
+                  <div class="ecard-left"><div class="e-num">E1</div><div class="e-meta"><div class="e-label">Lower the Barrier <span class="e-day">Day 1</span></div><div class="e-subj">No rush on the contract, a quick note</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'benoit-1')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-benoit-1"><div class="e-body-inner">Hi Benoit,
+
+Following up after sending the contract over. We wanted to reach out directly rather than let it sit quietly in your inbox.
+
+If anything in the terms raised questions, or if the timing has shifted since the demo, we would rather have a quick 15-minute call to talk it through than have you feel like you need to make a decision from a document alone.
+
+The co-pilot framing from the demo is what we want this to feel like in practice too. Low commitment, high transparency, you stay in control of every decision it surfaces.
+
+If it is a timing question with the second location coming up, that is worth talking about as well. The case for putting this in place before you expand is actually stronger than after.
+
+Would a short call this week work?
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-benoit-1">No rush on the contract, a quick note</span>
+                <span class="e-data" id="edb-benoit-1">Hi Benoit,
+
+Following up after sending the contract over. We wanted to reach out directly rather than let it sit quietly in your inbox.
+
+If anything in the terms raised questions, or if the timing has shifted since the demo, we would rather have a quick 15-minute call to talk it through than have you feel like you need to make a decision from a document alone.
+
+The co-pilot framing from the demo is what we want this to feel like in practice too. Low commitment, high transparency, you stay in control of every decision it surfaces.
+
+If it is a timing question with the second location coming up, that is worth talking about as well. The case for putting this in place before you expand is actually stronger than after.
+
+Would a short call this week work?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-benoit-2">
+                <div class="ecard-head" onclick="etog('benoit-2')">
+                  <div class="ecard-left"><div class="e-num">E2</div><div class="e-meta"><div class="e-label">Second Location Hook <span class="e-day">Day 10</span></div><div class="e-subj">Before the second location opens</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'benoit-2')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-benoit-2"><div class="e-body-inner">Hi Benoit,
+
+One thought we keep coming back to after the demo: the operational load you described at one location, the HR costs, the manual purchasing, the Square data extraction, doubles the moment you open a second site. The HR and supplier complexity does not scale linearly with revenue. It scales faster.
+
+The co-pilot we scoped is much easier to build and calibrate at one location than two. The data from your Square system, your supplier patterns, and your team scheduling at the Danville site gives it the grounding it needs to be genuinely useful from day one at the new location.
+
+We are not trying to push you on the contract. We just wanted to put that thought in front of you before the second site moves from planning to execution.
+
+Happy to talk through it whenever works.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-benoit-2">Before the second location opens</span>
+                <span class="e-data" id="edb-benoit-2">Hi Benoit,
+
+One thought we keep coming back to after the demo: the operational load you described at one location, the HR costs, the manual purchasing, the Square data extraction, doubles the moment you open a second site. The HR and supplier complexity does not scale linearly with revenue. It scales faster.
+
+The co-pilot we scoped is much easier to build and calibrate at one location than two. The data from your Square system, your supplier patterns, and your team scheduling at the Danville site gives it the grounding it needs to be genuinely useful from day one at the new location.
+
+We are not trying to push you on the contract. We just wanted to put that thought in front of you before the second site moves from planning to execution.
+
+Happy to talk through it whenever works.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-benoit-3">
+                <div class="ecard-head" onclick="etog('benoit-3')">
+                  <div class="ecard-left"><div class="e-num">E3</div><div class="e-meta"><div class="e-label">Breakup <span class="e-day">Day 24</span></div><div class="e-subj">Closing the loop</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'benoit-3')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-benoit-3"><div class="e-body-inner">Hi Benoit,
+
+We have followed up a few times since sending the contract and have not heard back. Completely understood.
+
+If the timing is not right, just let us know and we will stop reaching out.
+
+If the operational costs are still on your mind when the second location gets closer, the offer stands. A $1,000 per month pilot with a cancel-anytime clause does not expire.
+
+What you have built in Danville is genuinely something special. Wishing you and the team continued success.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-benoit-3">Closing the loop</span>
+                <span class="e-data" id="edb-benoit-3">Hi Benoit,
+
+We have followed up a few times since sending the contract and have not heard back. Completely understood.
+
+If the timing is not right, just let us know and we will stop reaching out.
+
+If the operational costs are still on your mind when the second location gets closer, the offer stands. A $1,000 per month pilot with a cancel-anytime clause does not expire.
+
+What you have built in Danville is genuinely something special. Wishing you and the team continued success.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /benoit -->
+
+  <!-- ━━━ ADAM CHINCHIOLO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="cpanel" id="p-adam">
+    <div class="hero">
+      <div class="hero-badges">
+        <span class="hbadge hb-stalled">Reference Gap</span>
+        <span class="tag t-green" style="font-size:9px">Beverage / FMCG</span>
+        <span class="tag t-cream" style="font-size:9px">Contract Sent</span>
+      </div>
+      <div class="hero-name">Adam Chinchiolo</div>
+      <div class="hero-co">Far West Cider Co.</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Proof-Oriented, Direct Tone</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>300–400 Accounts</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Variable Seasonal Reorder Patterns</div>
+        <div class="hero-meta-item"><div class="hero-meta-dot"></div>Sequence: 3 Emails · 20 Days</div>
+      </div>
+    </div>
+    <div class="sections-wrap">
+
+      <div class="section open" id="sec-adam-1">
+        <div class="sec-head" onclick="tog('adam',1)">
+          <div class="sec-head-left"><div class="sec-num">1</div><div class="sec-title">Prospect Overview</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-adam-1">
+          <div class="sec-inner">
+            <p class="prose">Adam Chinchiolo runs distribution and account management for Far West Cider Co., managing 300–400 accounts with variable reorder frequencies and seasonal pattern shifts. The specific problem: accounts go quiet before formally stopping orders, and by the time the team notices, the relationship has already degraded. The contract stalled when examples provided did not map closely enough to the use case — a reference gap that Adam likely noticed but did not name.</p>
+            <div class="icards">
+              <div class="icard"><div class="icard-label">Ghost Stage</div><div class="icard-val">Contract sent, reference gap likely stalled momentum</div></div>
+              <div class="icard"><div class="icard-label">System Pilot Price</div><div class="icard-val">$500/month, cancel-anytime</div></div>
+              <div class="icard"><div class="icard-label">Detection Mechanism</div><div class="icard-val">Time series model: order history, seasonal patterns, break-from-pattern alerts</div></div>
+              <div class="icard"><div class="icard-val">2–3 recovered accounts per month likely exceeds the $500/month cost within the first quarter</div><div class="icard-label">ROI Logic</div></div>
+            </div>
+            <div class="hbox"><strong>The re-entry move:</strong> Address the reference gap directly and without apology. Acknowledge that a beverage awareness campaign is not the same as an invisible shelf system tracking 400 accounts. Then offer to show the actual model running on a dataset that mirrors his specific setup.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-adam-2">
+        <div class="sec-head" onclick="tog('adam',2)">
+          <div class="sec-head-left"><div class="sec-num">2</div><div class="sec-title">Campaign Strategy</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-adam-2">
+          <div class="sec-inner">
+            <div class="dchain">
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">1</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">Address the reference gap directly</div><div class="dnode-desc">Acknowledge the mismatch in examples. Do not defend the prior materials. Offer to show the time series model running on a simplified dataset that mirrors his actual account structure.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">2</div><div class="dnode-line"></div></div>
+                <div class="dnode-right"><div class="dnode-title">ROI frame — what one recovered account is worth</div><div class="dnode-desc">Make the unit economics simple and specific. Two to three recovered accounts per month versus a $500 monthly cost. Let him do the math himself.</div></div>
+              </div>
+              <div class="dnode">
+                <div class="dnode-left"><div class="dnode-dot">3</div></div>
+                <div class="dnode-right"><div class="dnode-title">Seasonal hook in the breakup</div><div class="dnode-desc">Leave the door open with timing that makes business sense: when seasonal orders start shifting, pattern detection becomes most valuable.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-adam-3">
+        <div class="sec-head" onclick="tog('adam',3)">
+          <div class="sec-head-left"><div class="sec-num">3</div><div class="sec-title">Tone &amp; Sending Notes</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-adam-3">
+          <div class="sec-inner">
+            <div class="blist">
+              <div class="bitem"><strong>Tone:</strong> Straightforward and proof-oriented. Adam is pragmatic and mildly skeptical. Lead with evidence, not enthusiasm.</div>
+              <div class="bitem"><strong>Cadence:</strong> Day 1 → Day 8 → Day 20. Tighter sequence — Adam's stall is likely a specific objection, not a timing issue.</div>
+              <div class="bitem"><strong>Data offer:</strong> Email 2 offers to run the ROI model against a sanitised slice of his actual account data if he is open to sharing it. This signals genuine confidence in the system.</div>
+              <div class="bitem"><strong>Do not:</strong> Use enthusiastic language, wide claims, or analogies from unrelated industries. Adam wants to see the specific model — not a story about a different business.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="sec-adam-4">
+        <div class="sec-head" onclick="tog('adam',4)">
+          <div class="sec-head-left"><div class="sec-num">4</div><div class="sec-title">Email Sequence</div></div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sec-body" id="sb-adam-4">
+          <div class="sec-inner">
+            <div class="email-cards">
+
+              <div class="ecard" id="ec-adam-1">
+                <div class="ecard-head" onclick="etog('adam-1')">
+                  <div class="ecard-left"><div class="e-num">E1</div><div class="e-meta"><div class="e-label">Address the Gap <span class="e-day">Day 1</span></div><div class="e-subj">A better way to show you this</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'adam-1')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-adam-1"><div class="e-body-inner">Hi Adam,
+
+Following up after sending the materials over. We want to be straightforward: the examples we shared do not map closely enough to the account reorder detection problem you described. A beverage awareness campaign is not the same as an invisible shelf system tracking 400 accounts with variable seasonal patterns, and we do not want that gap to be the reason this conversation stalled.
+
+Here is what we would rather do. Give us 20 minutes and we will show you the time series model running on a simplified dataset that mirrors your setup, order history with variable reorder frequencies, seasonal pattern shifts, and break-from-pattern alerts. You will see exactly what the output looks like.
+
+No contract review required. Just the model, your use case, and 20 minutes.
+
+Would this week work?
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-adam-1">A better way to show you this</span>
+                <span class="e-data" id="edb-adam-1">Hi Adam,
+
+Following up after sending the materials over. We want to be straightforward: the examples we shared do not map closely enough to the account reorder detection problem you described. A beverage awareness campaign is not the same as an invisible shelf system tracking 400 accounts with variable seasonal patterns, and we do not want that gap to be the reason this conversation stalled.
+
+Here is what we would rather do. Give us 20 minutes and we will show you the time series model running on a simplified dataset that mirrors your setup, order history with variable reorder frequencies, seasonal pattern shifts, and break-from-pattern alerts. You will see exactly what the output looks like.
+
+No contract review required. Just the model, your use case, and 20 minutes.
+
+Would this week work?
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-adam-2">
+                <div class="ecard-head" onclick="etog('adam-2')">
+                  <div class="ecard-left"><div class="e-num">E2</div><div class="e-meta"><div class="e-label">ROI Frame <span class="e-day">Day 8</span></div><div class="e-subj">What one recovered account per month is worth</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'adam-2')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-adam-2"><div class="e-body-inner">Hi Adam,
+
+A quick thought on the business case.
+
+You have 300 to 400 accounts with varying reorder frequencies. If the pattern detection system flags two or three accounts per month that are drifting toward stopping orders before it actually happens, and your team reaches out and retains them, the revenue recovered in a quarter almost certainly exceeds the $500 monthly cost of the system several times over.
+
+That is before accounting for the time your team saves not manually scanning order histories to figure out who has gone quiet.
+
+We would rather show you the math using your actual account mix if you are open to sharing a sanitized slice of order data for the demo. 20 minutes, your call whenever you are ready.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-adam-2">What one recovered account per month is worth</span>
+                <span class="e-data" id="edb-adam-2">Hi Adam,
+
+A quick thought on the business case.
+
+You have 300 to 400 accounts with varying reorder frequencies. If the pattern detection system flags two or three accounts per month that are drifting toward stopping orders before it actually happens, and your team reaches out and retains them, the revenue recovered in a quarter almost certainly exceeds the $500 monthly cost of the system several times over.
+
+That is before accounting for the time your team saves not manually scanning order histories to figure out who has gone quiet.
+
+We would rather show you the math using your actual account mix if you are open to sharing a sanitized slice of order data for the demo. 20 minutes, your call whenever you are ready.
+
+The Pop Team</span>
+              </div>
+
+              <div class="ecard" id="ec-adam-3">
+                <div class="ecard-head" onclick="etog('adam-3')">
+                  <div class="ecard-left"><div class="e-num">E3</div><div class="e-meta"><div class="e-label">Breakup <span class="e-day">Day 20</span></div><div class="e-subj">Leaving the door open</div></div></div>
+                  <div class="ecard-right"><button class="copy-btn" onclick="doCopy(event,'adam-3')">Copy</button><svg class="e-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+                </div>
+                <div class="e-body" id="eb-adam-3"><div class="e-body-inner">Hi Adam,
+
+We have followed up a few times since sending the contract and have not heard back. Completely understood.
+
+If the timing is not right or you have gone in a different direction, no hard feelings. Just let us know and we will stop following up.
+
+If the account pattern detection problem is still on your mind when orders start shifting seasonally, the $500 pilot and cancel-anytime clause are still on the table.
+
+Hope the cider season is going well.
+
+The Pop Team</div></div>
+                <span class="e-data" id="eds-adam-3">Leaving the door open</span>
+                <span class="e-data" id="edb-adam-3">Hi Adam,
+
+We have followed up a few times since sending the contract and have not heard back. Completely understood.
+
+If the timing is not right or you have gone in a different direction, no hard feelings. Just let us know and we will stop following up.
+
+If the account pattern detection problem is still on your mind when orders start shifting seasonally, the $500 pilot and cancel-anytime clause are still on the table.
+
+Hope the cider season is going well.
+
+The Pop Team</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /adam -->
+
+</main>
+
+<script>
+/* ── BUTTERFLIES ── */
+(function(){
+  const c = document.getElementById('bfly-canvas');
+  // Simple butterfly SVG path
+  const W = [
+    'M12,2 C9,5 4,6 2,4 C4,9 5,14 12,17 C19,14 20,9 22,4 C20,6 15,5 12,2Z',
+    'M12,3 C8,7 3,8 1,5 C3,10 4,16 12,18 C20,16 21,10 23,5 C21,8 16,7 12,3Z'
+  ];
+  const configs = [
+    {x:5, y:8,  s:90,  d:0,  dur:18},
+    {x:80,y:15, s:60,  d:4,  dur:22},
+    {x:90,y:72, s:110, d:8,  dur:16},
+    {x:20,y:85, s:50,  d:12, dur:25},
+    {x:50,y:40, s:75,  d:2,  dur:20},
+    {x:70,y:5,  s:45,  d:6,  dur:28},
+    {x:35,y:60, s:65,  d:10, dur:19},
+    {x:88,y:45, s:85,  d:14, dur:23},
+    {x:12,y:30, s:55,  d:3,  dur:17},
+    {x:60,y:80, s:100, d:9,  dur:21},
+  ];
+  configs.forEach((cfg, i) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const dx = (Math.random()*40-20).toFixed(1);
+    const dy = (Math.random()*40-20).toFixed(1);
+    const dr = (Math.random()*30-15).toFixed(1);
+    const ds = (0.85 + Math.random()*0.3).toFixed(2);
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('width', cfg.s);
+    svg.setAttribute('height', cfg.s);
+    svg.style.cssText = `left:${cfg.x}%;top:${cfg.y}%;--dx:${dx}px;--dy:${dy}px;--dr:${dr}deg;--ds:${ds};animation-duration:${cfg.dur}s;animation-delay:-${cfg.d*1.2}s;`;
+    svg.classList.add('bfly');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', W[i%2]);
+    path.setAttribute('fill', i%3===0 ? '#E8601A' : i%3===1 ? '#2D6BE4' : '#C8A96E');
+    svg.appendChild(path);
+    c.appendChild(svg);
+  });
+})();
+
+/* ── FILTER ── */
+document.querySelectorAll('.ftab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('.sb-item').forEach(item => {
+      item.style.display = (f === 'all' || item.dataset.cat === f) ? '' : 'none';
+    });
+  });
+});
+
+/* ── ITEM SELECT ── */
+function pick(id, el) {
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('empty').style.display = 'none';
+  document.querySelectorAll('.cpanel').forEach(p => {
+    p.classList.remove('show');
+    p.style.display = 'none';
+  });
+  const panel = document.getElementById('p-' + id);
+  panel.style.display = 'block';
+  void panel.offsetWidth; // reflow
+  panel.classList.add('show');
+  document.getElementById('main').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── SECTION TOGGLE ── */
+function tog(pid, n) {
+  const sec = document.getElementById(`sec-${pid}-${n}`);
+  const body = document.getElementById(`sb-${pid}-${n}`);
+  const isOpen = sec.classList.contains('open');
+  sec.classList.toggle('open', !isOpen);
+  body.style.maxHeight = isOpen ? '0' : body.scrollHeight + 'px';
+}
+
+/* init open sections */
+document.querySelectorAll('.section.open .sec-body').forEach(b => {
+  b.style.maxHeight = (b.scrollHeight + 3000) + 'px';
+});
+
+/* ── EMAIL TOGGLE ── */
+function etog(id) {
+  const card = document.getElementById('ec-' + id);
+  const body = document.getElementById('eb-' + id);
+  const open = card.classList.contains('open');
+  card.classList.toggle('open', !open);
+  body.style.maxHeight = open ? '0' : body.scrollHeight + 'px';
+}
+
+/* ── COPY ── */
+function doCopy(e, id) {
+  e.stopPropagation();
+  const subj = document.getElementById('eds-' + id).textContent.trim();
+  const body = document.getElementById('edb-' + id).textContent.trim();
+  const text = `Subject: ${subj}\n\n${body}`;
+  const btn = e.target.closest('.copy-btn');
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied';
+    btn.classList.add('done');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('done');
+    }, 2000);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✓ Copied';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
